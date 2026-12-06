@@ -350,48 +350,69 @@ $('#qlist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');i
 let results=[];
 function setStatus(t,err){const s=$('#status');s.textContent=t;s.classList.toggle('err',!!err)}
 function renderRes(){const now=Date.now();$('#res').innerHTML=results.map((r,i)=>{const gone=r.until&&r.until<now;const left=r.until?Math.ceil((r.until-now)/864e5):null;
-  return `<div class="ri"><h3>${esc(r.title)}</h3><p><b style="color:var(--ink)">${esc(airLabel(r))}</b> · ${esc(r.prog)}${r.parts.length?' · '+mins(r.parts.reduce((a,p)=>a+p.dur,0)):''}</p>${r.desc&&!GENERIC.test(r.desc)?`<p class="dsc">${esc(r.desc.slice(0,220))}</p>`:''}<p class="${gone?'gone':''}">${!r.parts.length?'Inget ljud hittades':gone?'Inte längre tillgänglig':left!==null?'Kan lyssnas på i '+left+' dagar till':''}</p>${r.via?'<p class="via">Hittad i innehållslistan</p>':''}${(()=>{const sg=segsFor(r);if(!sg&&/sportextra/i.test(r.title))return '<p class="via" style="color:var(--mut)">Innehållet okänt – klistra in Så sänder Sportextra längre ner</p>';return sg?`<ul class="cont">${sg.map(x=>`<li><b>${esc(x.kick)}</b>${esc(x.label)}${x.sub?` <span class="mut">· ${esc(x.sub)}</span>`:''}</li>`).join('')}</ul>`:''})()}<div class="acts">${segsFor(r)&&r.parts.length===1&&!gone?`<button data-g="${i}">Spara ${segsFor(r).length} ${segsFor(r).length===1?'match':'matcher'}</button>`:''}<button data-q="${i}" ${(!r.parts.length||gone)?'disabled':''}>Spara hela</button><button data-r="${i}" ${(!r.parts.length||gone)?'disabled':''}>Markera match</button></div></div>`}).join('')}
+  return `<div class="ri"><h3>${esc(r.title)}</h3><p><b style="color:var(--ink)">${esc(airLabel(r))}</b> · ${esc(r.prog)}${r.parts.length?' · '+mins(r.parts.reduce((a,p)=>a+p.dur,0)):''}</p>${r.desc&&!GENERIC.test(r.desc)?`<p class="dsc">${esc(r.desc.slice(0,220))}</p>`:''}<p class="${gone?'gone':''}">${!r.parts.length?'Inget ljud hittades':gone?'Inte längre tillgänglig':left!==null?'Kan lyssnas på i '+left+' dagar till':''}</p>${r.via?'<p class="via">Hittad i innehållslistan</p>':''}${(()=>{const sg=segsFor(r);if(!sg&&/sportextra/i.test(r.title))return '<p class="via" style="color:var(--mut)">Innehållet okänt – klistra in Så sänder Sportextra längre ner</p>';return sg?`<ul class="cont">${sg.map(x=>`<li><b>${esc(x.kick)}</b>${esc(x.label)}${x.sub?` <span class="mut">· ${esc(x.sub)}</span>`:''}</li>`).join('')}${sg.notes.map(n=>`<li><b>Även</b>${esc(n)} <span class="mut">· ingen starttid</span></li>`).join('')}</ul>`:''})()}<div class="acts">${segsFor(r)&&segsFor(r).length&&r.parts.length===1&&!gone?`<button data-g="${i}">Spara ${segsFor(r).length} ${segsFor(r).length===1?'match':'matcher'}</button>`:''}<button data-q="${i}" ${(!r.parts.length||gone)?'disabled':''}>Spara hela</button><button data-r="${i}" ${(!r.parts.length||gone)?'disabled':''}>Markera match</button></div></div>`}).join('')}
 /* ---------- innehållslista (Så sänder Sportextra) ---------- */
 const MON={januari:0,februari:1,mars:2,april:3,maj:4,juni:5,juli:6,augusti:7,september:8,oktober:9,november:10,december:11};
 const SPORTS=/^(fotboll|ishockey|hockey|bandy|handboll|innebandy|basket|basketboll|friidrott|längdskidor|skidor|skidskytte|alpint|tennis|golf|simning|cykel|trav|ridsport|brottning|boxning|konståkning|orientering|curling|volleyboll|motorsport|speedway|formel 1|dart)$/i;
 const p2=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 let guide=store.get('guide',{});
-function parseGuide(txt){const out={},today=new Date();let day=null,blk=null,grp=null,sport='',league='';
-  for(const l of txt.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean)){let m;
-    if(m=/^(måndag|tisdag|onsdag|torsdag|fredag|lördag|söndag) (\d{1,2}) ([a-zåäö]+)/i.exec(l)){const mo=MON[m[3].toLowerCase()];if(mo==null)continue;
-      let d=new Date(today.getFullYear(),mo,+m[2]);if(d-today>60*864e5)d=new Date(d.getFullYear()-1,mo,+m[2]);else if(today-d>300*864e5)d=new Date(d.getFullYear()+1,mo,+m[2]);
-      day=ymd(d);blk=null;grp=null;sport='';league='';continue}
-    if(!day)continue;
-    if(m=/^kl\.? ?(\d{1,2})[.:](\d{2}) ?[–—-] ?(?:ca\.? ?)?(\d{1,2})[.:](\d{2})/i.exec(l)){blk={s:[+m[1],+m[2]],e:[+m[3],+m[4]],groups:[]};(out[day]=out[day]||[]).push(blk);grp=null;sport='';league='';continue}
-    if(!blk||/^(programledare|expert|referent|kommentator|inget sportextra|lyssna|senaste|låtlistor)/i.test(l))continue;
-    if(m=/^(?:kl\.? ?)?(\d{1,2})[.:](\d{2})(?: (.+))?$/.exec(l)){grp={k:[+m[1],+m[2]],sport,league,matches:[]};blk.groups.push(grp);if(m[3])l=m[3];else continue}
+const MONK=Object.keys(MON);
+function parseGuide(txt){const out={},today=new Date();let day=null,blk=null,grp=null,sport='',league='',lgOpen=false,pend=null,saw=false,assumed=false;
+  const flush=()=>{if(pend&&!pend.used&&blk&&(pend.sport||pend.league))blk.groups.push({k:null,sport:pend.sport,league:pend.league,matches:[]});pend=null};
+  const setDay=d=>{flush();day=ymd(d);saw=true;blk=null;grp=null;sport='';league='';lgOpen=false};
+  const newBlk=(a,b)=>{flush();blk={s:a,e:b,groups:[]};(out[day]=out[day]||[]).push(blk);grp=null};
+  for(let l of txt.replace(/\r/g,'').split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean)){let m;
+    if(/^(i ?dag|i ?kväll)\b/i.test(l)&&l.length<30){setDay(today);continue}
+    if(/^i ?går\b/i.test(l)&&l.length<30){setDay(new Date(today-864e5));continue}
+    if(/^i ?morgon\b/i.test(l)&&l.length<30){setDay(new Date(+today+864e5));continue}
+    if(m=/^(?:(?:mån|tis|ons|tors|fre|lör|sön)[a-zåäö]*\.?,? )?(\d{1,2})(?: |\/)([a-zåäö]{3,}|\d{1,2})\.?(?: \d{4})?:?$/i.exec(l)){
+      const w=m[2].toLowerCase();const mo=/^\d+$/.test(w)?+w-1:MONK.findIndex(k=>k.startsWith(w)||w.startsWith(k));
+      if(mo>=0&&mo<12){let d=new Date(today.getFullYear(),mo,+m[1]);if(d-today>60*864e5)d=new Date(d.getFullYear()-1,mo,+m[1]);else if(today-d>300*864e5)d=new Date(d.getFullYear()+1,mo,+m[1]);setDay(d);continue}}
+    if(/^(programledare|expert|referent|kommentator|inget sportextra|lyssna|senaste|låtlistor|live-lyssning|schema för|uppdaterad|publicerad|så sänder)/i.test(l))continue;
+    const time=/^(?:kl\.? ?)?(\d{1,2})[.:](\d{2})(?: ?[–—-] ?(?:ca\.? ?)?(\d{1,2})[.:](\d{2}))?(?: (.+))?$/i.exec(l);
+    if(time&&+time[1]<24&&+time[2]<60){
+      if(!day){day=ymd(today);assumed=true}
+      if(/^kl/i.test(l)&&time[3]!=null){newBlk([+time[1],+time[2]],[+time[3],+time[4]]);sport='';league='';lgOpen=false;continue}
+      if(!blk)newBlk(null,null);
+      grp={k:[+time[1],+time[2]],sport,league,matches:[]};blk.groups.push(grp);if(pend)pend.used=true;lgOpen=false;
+      if(time[5])l=time[5];else continue}
     const mt=/^(.+?)(?: ?[–—] ?| - )(.+?)(?: ?\(([^)]*)\))?$/.exec(l);
-    if(mt&&grp&&l.length<90){grp.matches.push(mt[1].trim()+'–'+mt[2].trim());continue}
-    if(SPORTS.test(l)){sport=l;league='';continue}
-    if(l.length<50&&!/[.!?]$/.test(l))league=l}
+    if(mt&&l.length<90&&(grp||(day&&sport))){if(!grp){if(!day){day=ymd(today);assumed=true}if(!blk)newBlk(null,null);grp={k:null,sport,league,matches:[]};blk.groups.push(grp);if(pend)pend.used=true}
+      grp.matches.push(mt[1].trim()+'–'+mt[2].trim());lgOpen=false;continue}
+    if(SPORTS.test(l)){if(!day){day=ymd(today);assumed=true}if(!blk)newBlk(null,null);flush();sport=l;league='';grp=null;lgOpen=true;pend={sport,league:'',used:false};continue}
+    if(sport&&l.length<60&&!/[!?]$/.test(l)){league=lgOpen&&league?league+' – '+l:l;lgOpen=true;grp=null;if(pend&&!pend.used)pend.league=league;else pend={sport,league,used:false}}}
+  flush();
   for(const k in out){out[k]=out[k].filter(b=>b.groups.length);if(!out[k].length)delete out[k]}
-  return out}
+  return{days:out,assumed:assumed&&!saw}}
 function guideStatus(){const ks=Object.keys(guide).sort();const n=ks.reduce((a,k)=>a+guide[k].reduce((x,b)=>x+b.groups.length,0),0);
   const f=k=>new Date(k+'T12:00').toLocaleDateString('sv-SE',{day:'numeric',month:'short'});
-  $('#gS').className='status';$('#gS').textContent=ks.length?'Innehåll finns för '+ks.length+' dagar ('+f(ks[0])+' – '+f(ks[ks.length-1])+'), '+n+' starttider.':''}
-$('#gB').onclick=()=>{const o=parseGuide($('#gT').value);const ks=Object.keys(o);
-  if(!ks.length){$('#gS').className='status err';$('#gS').textContent='Hittade inga sändningar i texten. Kontrollera att du kopierade hela sidan, med dagar som "Lördag 6 december" och tider som "Kl. 15.03–19.30".';return}
-  Object.assign(guide,o);const cut=ymd(new Date(Date.now()-120*864e5));for(const k in guide)if(k<cut)delete guide[k];
-  store.set('guide',guide);$('#gT').value='';guideStatus();toast('Läste in '+ks.length+' dagar');if(results.length)renderRes()};
+  $('#gS').className='status';$('#gS').textContent=ks.length?'Innehåll finns för '+ks.length+(ks.length===1?' dag (':' dagar (')+f(ks[0])+' – '+f(ks[ks.length-1])+'), '+n+' starttider.':''}
+$('#gB').onclick=()=>{const {days:o,assumed}=parseGuide($('#gT').value);const ks=Object.keys(o);
+  if(!ks.length){$('#gS').className='status err';$('#gS').textContent='Hittade inga matcher i texten. Kopiera gärna hela sidan, med dagar som "Lördag 6 december" och tider som "19.00".';return}
+  for(const k of ks){if(guide[k]&&o[k].every(b=>!b.s)){const old=JSON.stringify(guide[k]);for(const b of o[k])if(!old.includes(JSON.stringify(b.groups)))guide[k].push(b)}else guide[k]=o[k]}const cut=ymd(new Date(Date.now()-120*864e5));for(const k in guide)if(k<cut)delete guide[k];
+  store.set('guide',guide);$('#gT').value='';guideStatus();
+  if(assumed){$('#gS').textContent+=' Texten hade ingen dag, så jag lade den på idag ('+day(Date.now())+'). Ta med dagsrubriken nästa gång om det gällde en annan dag.'}
+  toast('Läste in '+ks.length+(ks.length===1?' dag':' dagar'));if(results.length)renderRes()};
 function segsFor(r){if(!r||!r.air)return null;const d=new Date(r.air),blks=guide[ymd(d)];if(!blks)return null;
   const at=(hm,base)=>{const t=new Date(d);t.setHours(hm[0],hm[1],0,0);let ms=t.getTime();if(base&&ms<base-6*3600e3)ms+=864e5;return ms};
-  let best=null,bd=1e15;for(const b of blks){const x=Math.abs(at(b.s)-r.air);if(x<bd){bd=x;best=b}}
-  if(!best||bd>90*60e3)return null;
-  const bs=at(best.s),ref=r.exact?r.air:bs,be=at(best.e,bs),tot=r.parts.reduce((a,p)=>a+(p.dur||0),0)||(be-ref)/1000;
-  const gs=best.groups.map(g=>({g,ms:at(g.k,bs)})).sort((a,b)=>a.ms-b.ms);
-  return gs.map((x,i)=>{const st=Math.max(0,Math.round((x.ms-ref)/1000-120));const en=i<gs.length-1?Math.round((gs[i+1].ms-ref)/1000-60):Math.round(tot);
-    const g=x.g;return{kick:p2(g.k[0])+'.'+p2(g.k[1]),label:g.matches.length?g.matches.join(' + '):[g.sport,g.league].filter(Boolean).join(' – ')||'Sändning',sub:[g.sport,g.league].filter(Boolean).join(' '),sport:g.sport,start:st,end:Math.min(en,Math.round(tot))}}).filter(x=>x.end>x.start+60)}
+  const bStart=b=>b.s?at(b.s):(()=>{const g=b.groups.find(g=>g.k);return g?at(g.k)-5*60e3:null})();
+  let best=null,bd=1e15;for(const b of blks){const x=bStart(b);if(x==null)continue;const dd=Math.abs(x-r.air);if(dd<bd){bd=dd;best=b}}
+  if(!best)return null;
+  const totS=r.parts.reduce((a,p)=>a+(p.dur||0),0),first=bStart(best)+(best.s?0:5*60e3);
+  if(bd>90*60e3&&!(!best.s&&first>=r.air&&(!totS||first<=r.air+totS*1000)))return null;
+  const bs=bStart(best)||r.air,ref=r.exact||!best.s?r.air:bs,tot=r.parts.reduce((a,p)=>a+(p.dur||0),0)||(best.e?(at(best.e,bs)-ref)/1000:0);
+  const gs=best.groups.filter(g=>g.k).map(g=>({g,ms:at(g.k,bs)})).sort((a,b)=>a.ms-b.ms);
+  const lab=g=>g.matches.length?g.matches.join(' + '):[g.sport,g.league].filter(Boolean).join(' – ')||'Sändning';
+  const out=gs.map((x,i)=>{const st=Math.max(0,Math.round((x.ms-ref)/1000-120));const en=i<gs.length-1?Math.round((gs[i+1].ms-ref)/1000-60):Math.round(tot);
+    const g=x.g;return{kick:p2(g.k[0])+'.'+p2(g.k[1]),label:lab(g),sub:[g.sport,g.league].filter(Boolean).join(' '),sport:g.sport,start:st,end:tot?Math.min(en,Math.round(tot)):en}}).filter(x=>x.end>x.start+60);
+  out.notes=best.groups.filter(g=>!g.k).map(g=>lab(g)+(g.matches.length?' · '+[g.sport,g.league].filter(Boolean).join(' '):''));
+  return out.length||out.notes.length?out:null}
 const segHas=(x,q)=>(x.label+' '+x.sub).toLowerCase().includes(q.toLowerCase());
 const guideHas=q=>Object.values(guide).some(bs=>bs.some(b=>b.groups.some(g=>(g.matches.join(' ')+' '+g.sport+' '+g.league).toLowerCase().includes(q.toLowerCase()))));
 function saveSegs(r){const sg=segsFor(r);if(!sg)return;let n=0;
   for(const x of sg){if(lib.some(m=>m.epId===r.id&&m.start===x.start))continue;const g=guess(x.label+' '+x.sub);
-    lib.push({id:uid(),added:Date.now(),air:r.air||null,exact:!!r.exact,partOff:0,title:x.label.slice(0,60),team:g.team,sport:/fotboll/i.test(x.sport)?'fotboll':/hockey/i.test(x.sport)?'hockey':g.sport,url:r.parts[0].url,start:x.start,end:x.end,epId:r.id,epTitle:r.title,date:r.date,until:r.until});n++}
+    lib.push({id:uid(),added:Date.now(),air:r.air||null,exact:!!r.exact,partOff:0,title:x.label.slice(0,60),team:g.team,sport:/fotboll/i.test(x.sport)?'fotboll':/hockey/i.test(x.sport)?'hockey':x.sport?'annan':g.sport,url:r.parts[0].url,start:x.start,end:x.end,epId:r.id,epTitle:r.title,date:r.date,until:r.until});n++}
   saveAll();renderQueue();renderCards();toast(n?n+' matcher sparade':'Matcherna finns redan sparade')}
 function quickSave(r){if(lib.some(m=>m.epId===r.id&&m.start===0)){toast('Den finns redan i Mina matcher');return}
   const g=guess(r.title+' '+r.desc);const p=r.parts[0];
@@ -434,7 +455,7 @@ function openEdit({ep,lib:m}){
   $('#edDel').classList.toggle('hide',!m);$('#edDelC').classList.add('hide');
   const ps=E.ep.parts;$('#edParts').innerHTML=ps.length>1?ps.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===0}">Del ${i+1}</button>`).join(''):'';
   $('#jumpBox').classList.toggle('hide',!E.ep.air);$('#jumpT').value='';
-  const sg=segsFor(E.ep);$('#edSegsW').classList.toggle('hide',!sg);
+  const sg=segsFor(E.ep);$('#edSegsW').classList.toggle('hide',!sg||!sg.length);
   $('#edSegs').innerHTML=sg?sg.map((x,i)=>`<button data-sg="${i}">${esc(x.kick)} ${esc(x.label)}<small>${esc(x.sub)} · ${fmt(x.start)}–${fmt(x.end)}</small></button>`).join(''):'';E.segs=sg;
   loadPart(0,!!m);$('#ed').classList.remove('hide');document.body.style.overflow='hidden'}
 const partOff=()=>E.ep.partOff!=null?E.ep.partOff:E.ep.parts.slice(0,E.part).reduce((a,p)=>a+(p.dur||0),0);
@@ -460,7 +481,7 @@ $('#edTeam').onclick=e=>{const b=e.target.closest('button');if(b){E.team=b.datas
 $('#edSport').onclick=e=>{const b=e.target.closest('button');if(b){E.sport=b.dataset.v;seg('edSport',E.sport)}};
 $('#edSegs').addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const x=E.segs[+b.dataset.sg];stopScan();
   E.start=x.start;E.end=x.end;$('#edName').value=x.label.slice(0,60);const g=guess(x.label+' '+x.sub);E.team=g.team;seg('edTeam',E.team);
-  E.sport=/fotboll/i.test(x.sport)?'fotboll':/hockey/i.test(x.sport)?'hockey':g.sport;seg('edSport',E.sport);upMarks();
+  E.sport=/fotboll/i.test(x.sport)?'fotboll':/hockey/i.test(x.sport)?'hockey':x.sport?'annan':g.sport;seg('edSport',E.sport);upMarks();
   pa.currentTime=x.start;pa.play().then(()=>$('#edPlay').textContent='❚❚ Pausa').catch(()=>{});toast('Start och slut ifyllda – justera om det behövs')});
 /* hoppa till klockslag */
 $('#jumpF').addEventListener('submit',e=>{e.preventDefault();const a=air0();const m=/^(\d{1,2})(?:[.:\s]?(\d{2}))?$/.exec($('#jumpT').value.trim());
@@ -527,7 +548,7 @@ $('#fade').value=String(cfg.fade);$('#fade').onchange=e=>{cfg.fade=+e.target.val
 $('#expBtn').onclick=async()=>{const code='NS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(lib))));
   try{await navigator.clipboard.writeText(code);toast('Koden är kopierad ('+lib.length+' matcher)')}catch(e){$('#impT').value=code;$('#impT').select();toast('Markera och kopiera koden i rutan')}};
 $('#impBtn').onclick=()=>{const s=$('#impS');try{const raw=$('#impT').value.trim().replace(/^NS1:/,'');const arr=JSON.parse(decodeURIComponent(escape(atob(raw))));
-  if(!Array.isArray(arr))throw 0;let n=0;arr.forEach(m=>{if(m&&m.url&&typeof m.start==='number'&&typeof m.end==='number'&&!lib.some(x=>x.url===m.url&&x.start===m.start)){lib.push({id:uid(),title:String(m.title||'Match').slice(0,60),team:['bjorkloven','landslaget','annat'].includes(m.team)?m.team:'annat',sport:m.sport==='fotboll'?'fotboll':'hockey',url:String(m.url),start:m.start,end:m.end,epId:m.epId,epTitle:String(m.epTitle||''),date:+m.date||null,until:+m.until||null,added:Date.now()});n++}});
+  if(!Array.isArray(arr))throw 0;let n=0;arr.forEach(m=>{if(m&&m.url&&typeof m.start==='number'&&typeof m.end==='number'&&!lib.some(x=>x.url===m.url&&x.start===m.start)){lib.push({id:uid(),title:String(m.title||'Match').slice(0,60),team:['bjorkloven','landslaget','annat'].includes(m.team)?m.team:'annat',sport:['fotboll','hockey','annan'].includes(m.sport)?m.sport:'hockey',url:String(m.url),start:m.start,end:m.end,epId:m.epId,epTitle:String(m.epTitle||''),date:+m.date||null,until:+m.until||null,added:Date.now()});n++}});
   saveAll();renderCards();s.className='status';s.textContent=n+' nya matcher inlästa.';$('#impT').value=''}catch(e){s.className='status err';s.textContent='Koden gick inte att läsa. Kontrollera att hela koden kom med.'}};
 
 renderQueue();renderCards();guideStatus();
