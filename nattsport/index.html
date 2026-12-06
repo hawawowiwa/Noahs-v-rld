@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Nattsport</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lugn, varm, nattlig – för ett barn som ska somna och en förälder som ställer in.
+   IDEA: en gammal nattradio vid sängen, med glödande skala.
+   PICTURE: kvällens kö som en radioskala; matcherna som stora lagfärgade kort.
+   COLOUR/TYPE: nattblått, dovt glödande turkos, lagens egna färger. Nunito, rund och tydlig.
+   LAYOUT: en kolumn, stora tryckytor, flikar längst ner. */
+:root{color-scheme:dark;--bg:#0b1020;--bg2:#141b33;--bg3:#1e2747;--ink:#e9edf7;--mut:#9aa5c4;--glow:#6fe3ff;--lov:#1f8a4c;--lov2:#0f5a30;--sve:#1d5fbf;--sve2:#0f3a7a;--gul:#fecc02;--red:#ff7a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:900;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;background:var(--bg3);font-weight:800}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:48px;border-radius:12px;border:1px solid #33406a;background:#0f1630;padding:0 14px;font-size:16px;width:100%}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 110px}
+.hide{display:none!important}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+.top svg{flex:none}
+.top h1{font-size:30px}
+.top p{margin:0;font-size:14px;color:var(--mut)}
+</style>
+<div class="wrap">
+<header class="top">
+  <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#141b33"/><path d="M29 9a15 15 0 1 0 8 23A12 12 0 0 1 29 9z" fill="#f2e7c9"/><circle cx="33" cy="13" r="1.6" fill="#6fe3ff"/><circle cx="37" cy="21" r="1" fill="#6fe3ff"/></svg>
+  <div><h1>Nattsport</h1><p>Matcher från Sveriges Radio att somna till</p></div>
+</header>
+
+<!-- ============ LYSSNA ============ -->
+<style>
+.dial{position:relative;background:linear-gradient(180deg,#18213f,#10172e);border:1px solid #2a3560;border-radius:22px;padding:18px 16px 16px;overflow:hidden}
+.dial::before{content:"";position:absolute;left:16px;right:16px;top:12px;height:14px;background:repeating-linear-gradient(90deg,#3a4878 0 2px,transparent 2px 14px);opacity:.7}
+.dial::after{content:"";position:absolute;left:62%;top:6px;width:3px;height:26px;border-radius:2px;background:var(--glow);box-shadow:0 0 12px var(--glow)}
+.dial h2{font-size:24px;margin-top:22px}
+.qlist{display:flex;flex-direction:column;gap:8px;margin:12px 0 14px}
+.qi{display:flex;align-items:center;gap:10px;background:#0c1229;border-radius:14px;padding:6px 6px 6px 14px}
+.qi b{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qi span{color:var(--mut);font-size:14px;white-space:nowrap}
+.qi button{min-height:44px;width:44px;padding:0;background:transparent;font-size:22px;color:var(--mut)}
+.qempty{color:var(--mut);margin:10px 0 14px}
+.sleep{width:100%;min-height:72px;font-size:24px;border-radius:20px;background:var(--glow);color:#06202b;box-shadow:0 0 24px rgba(111,227,255,.35)}
+.tabs2{display:flex;gap:8px;margin:22px 0 12px;overflow-x:auto}
+.tabs2 button{flex:none;border-radius:999px;background:var(--bg2);border:1px solid #2a3560}
+.tabs2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{position:relative;text-align:left;border-radius:22px;padding:18px 18px 16px;min-height:150px;display:flex;flex-direction:column;gap:6px;color:#fff;background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.card.bjorkloven{--c1:var(--lov);--c2:var(--lov2)}
+.card.landslaget{--c1:var(--sve);--c2:var(--sve2)}
+.card.annat{--c1:#4a4f6e;--c2:#2a2e48}
+.card .ic{position:absolute;right:14px;top:14px;opacity:.9}
+.card h3{font-size:22px;padding-right:44px}
+.card .meta{font-size:15px;opacity:.85;font-weight:700}
+.card .warn{font-size:14px;font-weight:800;color:var(--gul)}
+.card .st{margin-top:auto;font-weight:900;font-size:17px;display:flex;align-items:center;gap:8px}
+.card.inq{outline:4px solid var(--gul);outline-offset:-4px}
+.card.inq .st{color:var(--gul)}
+.card .ed{position:absolute;right:8px;bottom:8px;min-height:44px;padding:0 12px;background:rgba(0,0,0,.25);color:#fff;font-size:14px;border-radius:12px}
+.empty{background:var(--bg2);border-radius:20px;padding:22px;color:var(--mut)}
+.empty b{color:var(--ink)}
+</style>
+<section id="v-lyssna">
+  <div class="dial">
+    <h2>Ikväll</h2>
+    <div id="qlist" class="qlist"></div>
+    <button id="sleepBtn" class="sleep">🌙 Sov gott</button>
+  </div>
+  <div class="tabs2" id="filt" role="group" aria-label="Visa lag">
+    <button data-f="alla" aria-pressed="true">Alla</button>
+    <button data-f="bjorkloven" aria-pressed="false">Björklöven</button>
+    <button data-f="landslaget" aria-pressed="false">Landslaget</button>
+    <button data-f="annat" aria-pressed="false">Andra</button>
+  </div>
+  <div id="cards" class="cards"></div>
+</section>
+
+<!-- ============ HITTA ============ -->
+<style>
+.sec{margin-bottom:26px}
+.sec h2{font-size:24px;margin-bottom:10px}
+.row{display:flex;gap:8px}
+.row>input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border-radius:999px;background:var(--bg2);border:1px solid #2a3560;font-size:15px;min-height:44px}
+.status{margin:12px 0;color:var(--mut);min-height:1.5em}
+.status.err{color:var(--red)}
+.res{display:flex;flex-direction:column;gap:10px}
+.ri{background:var(--bg2);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.ri h3{font-size:18px;font-weight:800}
+.ri p{margin:0;font-size:14px;color:var(--mut);grid-column:1}
+.ri .acts{grid-column:2;grid-row:1/span 3;display:flex;flex-direction:column;gap:8px}
+.ri .acts button:first-child{background:var(--glow);color:#06202b}
+.ri .gone{color:var(--red)}
+.box{background:var(--bg2);border-radius:18px;padding:16px}
+.box label{display:block;font-weight:800;margin:10px 0 6px}
+textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid #33406a;background:#0f1630;color:var(--ink);padding:10px;font:14px/1.4 ui-monospace,monospace}
+@media(max-width:520px){.ri{grid-template-columns:1fr}.ri .acts{grid-column:1;grid-row:auto;flex-direction:row;margin-top:8px}.ri .acts button{flex:1}}
+</style>
+<section id="v-hitta" class="hide">
+  <div class="sec">
+    <h2>Hitta matcher i SR:s arkiv</h2>
+    <form id="sForm" class="row"><input id="sQ" type="search" placeholder="Sök lag eller match, t.ex. Björklöven" autocomplete="off"><button type="submit">Sök</button></form>
+    <div class="chips" id="pre">
+      <button data-q="Björklöven">Björklöven</button>
+      <button data-q="Tre Kronor">Tre Kronor</button>
+      <button data-q="Damkronorna">Damkronorna</button>
+      <button data-q="landslaget fotboll">Landslaget fotboll</button>
+      <button data-p="179">Senaste Radiosporten</button>
+      <button data-p="109">Senaste P4 Västerbotten</button>
+    </div>
+    <div id="status" class="status"></div>
+    <div id="res" class="res"></div>
+  </div>
+  <div class="sec">
+    <h2>Har du en länk?</h2>
+    <p class="mut small" style="margin-top:0">Kopiera länken till ett avsnitt från sverigesradio.se eller SR-appen (Dela → Kopiera länk) och klistra in här.</p>
+    <form id="lForm" class="row"><input id="lQ" type="url" placeholder="https://sverigesradio.se/avsnitt/…" autocomplete="off"><button type="submit">Öppna</button></form>
+  </div>
+  <div class="sec">
+    <h2>Inställningar</h2>
+    <div class="box">
+      <label for="vol">Högsta volym i sovläget: <span id="volV"></span></label>
+      <input id="vol" type="range" min="10" max="100" step="5" style="padding:0">
+      <label for="fade">Tona ut ljudet mjukt i slutet</label>
+      <select id="fade"><option value="1">Ja, sista halvminuten</option><option value="0">Nej</option></select>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>Flytta eller spara biblioteket</h2>
+    <div class="box">
+      <p class="mut small" style="margin:0 0 8px">Matcherna sparas i den här telefonen. Kopiera koden för att flytta dem till en annan telefon eller som säkerhetskopia.</p>
+      <button id="expBtn">Kopiera kod</button>
+      <label for="impT">Klistra in en kod</label>
+      <textarea id="impT" placeholder="Klistra in kod här"></textarea>
+      <button id="impBtn" style="margin-top:8px">Läs in matcher</button>
+      <div id="impS" class="status"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ============ FÖRBERED (markera start/slut) ============ -->
+<style>
+.ov{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto}
+.ovh{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #222b4d;z-index:2}
+.ovh h2{flex:1;font-size:20px}
+.time{font-size:44px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0 0}
+.tot{text-align:center;color:var(--mut);font-size:15px}
+.bar{position:relative;height:44px;margin:12px 0 4px}
+.bar input{position:absolute;inset:0;height:44px;padding:0;background:transparent;border:0;accent-color:var(--glow)}
+.mk{position:absolute;top:4px;bottom:4px;background:rgba(254,204,2,.18);border-left:3px solid var(--gul);border-right:3px solid var(--gul);pointer-events:none;border-radius:4px}
+.skips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.skips button{font-variant-numeric:tabular-nums}
+.play{width:100%;min-height:64px;font-size:22px;background:var(--glow);color:#06202b;border-radius:18px}
+.marks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.marks button{min-height:64px;background:#2b2a12;border:2px solid var(--gul);color:var(--gul);line-height:1.2;padding:6px}
+.marks small{display:block;font-weight:700;color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+.tip{background:var(--bg2);border-radius:14px;padding:12px 14px;font-size:15px;color:var(--mut)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:2px solid transparent}
+.seg button[aria-pressed=true]{border-color:var(--glow);background:#16314a}
+.save{width:100%;min-height:60px;font-size:20px;margin-top:18px;background:var(--gul);color:#2a2100}
+.del{width:100%;margin-top:10px;background:transparent;color:var(--red);border:1px solid #5a2a3a}
+</style>
+<div id="ed" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="edT">
+  <div class="ovh"><button id="edX" aria-label="Stäng">✕</button><h2 id="edT">Förbered match</h2></div>
+  <div class="wrap" style="padding-bottom:40px">
+    <p id="edSrc" class="mut small" style="margin:0"></p>
+    <div id="edParts" class="seg" style="margin-top:10px"></div>
+    <div id="edTime" class="time">0:00:00</div>
+    <div id="edTot" class="tot">laddar ljud…</div>
+    <div class="bar"><div id="edMk" class="mk hide"></div><input id="edBar" type="range" min="0" max="100" step="1" value="0" aria-label="Plats i sändningen"></div>
+    <div class="skips">
+      <button data-s="-300">−5 min</button><button data-s="-60">−1 min</button><button data-s="-10">−10 s</button>
+      <button data-s="10">+10 s</button><button data-s="60">+1 min</button><button data-s="300">+5 min</button>
+    </div>
+    <button id="edPlay" class="play">▶ Lyssna</button>
+    <div class="marks">
+      <button id="mkS">Matchen börjar här<small id="mkSv">början</small></button>
+      <button id="mkE">Matchen slutar här<small id="mkEv">slutet</small></button>
+    </div>
+    <div class="tip">Tips: hoppa fram 5 minuter i taget och lyssna efter avsparken eller nedsläppet. Starta gärna en halv minut före, så hinner han höra "välkomna hit".</div>
+    <div class="box" style="margin-top:16px">
+      <label for="edName">Namn på kortet</label>
+      <input id="edName" maxlength="60" placeholder="t.ex. Björklöven – MoDo">
+      <label>Lag</label>
+      <div class="seg" id="edTeam"><button data-v="bjorkloven">Björklöven</button><button data-v="landslaget">Landslaget</button><button data-v="annat">Annat</button></div>
+      <label>Sport</label>
+      <div class="seg" id="edSport"><button data-v="hockey">Hockey</button><button data-v="fotboll">Fotboll</button></div>
+    </div>
+    <button id="edSave" class="save">Spara i Mina matcher</button>
+    <button id="edDel" class="del hide">Ta bort matchen</button>
+    <div id="edDelC" class="hide" style="margin-top:10px"><p style="margin:0 0 8px">Vill du ta bort den här matchen?</p><div class="row"><button id="edDelY" style="flex:1;background:#5a2a3a">Ja, ta bort</button><button id="edDelN" style="flex:1">Nej</button></div></div>
+  </div>
+</div>
+
+<!-- ============ SOVLÄGE ============ -->
+<style>
+#sl{background:#000;color:#8d93a8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#sl .moon{width:120px;height:120px;margin-bottom:22px;animation:breathe 8s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.55;transform:scale(.96)}}
+#sl h2{font-size:26px;color:#b9bfd3;max-width:22ch}
+#sl .nr{margin:6px 0 2px;font-size:16px}
+#sl .left{font-size:18px;font-variant-numeric:tabular-nums}
+#slP{margin:28px 0 18px;width:110px;height:110px;border-radius:50%;background:#10131f;color:#b9bfd3;font-size:36px}
+.timer{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.timer button{background:#0d0f19;color:#8d93a8;min-height:44px;border-radius:999px;font-size:15px;border:1px solid #1d2136}
+.timer button[aria-pressed=true]{border-color:#4a6a7a;color:#c6ecf7}
+#slX{margin-top:26px;background:transparent;color:#5d6278;border:1px solid #1d2136}
+#slErr{color:#c77;font-size:15px;max-width:30ch;min-height:1.4em;margin-top:10px}
+</style>
+<div id="sl" class="ov hide" role="dialog" aria-modal="true" aria-label="Sovläge">
+  <svg class="moon" viewBox="0 0 120 120" aria-hidden="true"><path d="M76 16a46 46 0 1 0 28 66A38 38 0 0 1 76 16z" fill="#2c2a22"/><path d="M76 16a46 46 0 0 0-8 1 38 38 0 0 1 36 65 46 46 0 0 0-28-66z" fill="#3a372c"/></svg>
+  <h2 id="slT">Nattsport</h2>
+  <div id="slN" class="nr"></div>
+  <div id="slL" class="left"></div>
+  <div id="slErr"></div>
+  <button id="slP" aria-label="Pausa">❚❚</button>
+  <div class="mut small" style="margin-bottom:8px;color:#5d6278">Sovtimer</div>
+  <div class="timer" id="slTim"><button data-m="0">Av</button><button data-m="30">30 min</button><button data-m="60">60 min</button><button data-m="90">90 min</button></div>
+  <button id="slX">Avsluta</button>
+</div>
+
+<!-- ============ FLIKAR ============ -->
+<style>
+nav.tb{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(11,16,32,.96);border-top:1px solid #222b4d;z-index:10}
+nav.tb button{flex:1;min-height:56px;background:transparent;color:var(--mut);font-size:17px}
+nav.tb button[aria-current=page]{background:var(--bg3);color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:800;z-index:40;max-width:90vw;text-align:center}
+</style>
+<nav class="tb"><button data-v="lyssna" aria-current="page">🎧 Lyssna</button><button data-v="hitta">🔎 Hitta matcher</button></nav>
+<div id="toast" class="toast hide" role="status"></div>
+<audio id="pa" preload="metadata"></audio>
+<audio id="sa" preload="auto"></audio>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+const mins=s=>Math.max(1,Math.round((s||0)/60))+' min';
+const mlen=m=>m.end?mins(m.end-m.start):'hela sändningen';
+const dstr=ms=>ms?new Date(ms).toLocaleDateString('sv-SE',{day:'numeric',month:'short',year:'numeric'}):'';
+const srDate=v=>{if(!v)return null;const m=/Date\((-?\d+)/.exec(v);if(m)return +m[1];const t=Date.parse(v);return isNaN(t)?null:t};
+const ICON={hockey:'<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><ellipse cx="17" cy="21" rx="12" ry="5" fill="#111"/><rect x="5" y="15" width="24" height="6" fill="#111"/><ellipse cx="17" cy="15" rx="12" ry="5" fill="#2b2b2b"/></svg>',
+fotboll:'<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="#fff"/><path d="M17 10l6 4-2 7h-8l-2-7z" fill="#111"/><path d="M17 4v6M23 14l7-2M21 21l4 6M13 21l-4 6M11 14l-7-2" stroke="#111" stroke-width="1.6"/></svg>'};
+
+/* ---------- lagring ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('ns_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ns_'+k,JSON.stringify(v))}catch(e){}}};
+let lib=store.get('lib',[]), queue=store.get('queue',[]), cfg=Object.assign({vol:80,fade:1,timer:0},store.get('cfg',{}));
+const saveAll=()=>{store.set('lib',lib);store.set('queue',queue);store.set('cfg',cfg)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let toastT;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),2600)}
+
+/* ---------- SR:s öppna API ---------- */
+const API='https://api.sr.se/api/v2/';
+let jn=0;
+function jsonp(url){return new Promise((ok,no)=>{const cb='__sr'+(++jn);const s=document.createElement('script');const t=setTimeout(()=>{clean();no(new Error('timeout'))},15000);
+  function clean(){clearTimeout(t);delete window[cb];s.remove()}
+  window[cb]=d=>{clean();ok(d)};s.onerror=()=>{clean();no(new Error('jsonp'))};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
+async function sr(path,params){const q=new URLSearchParams(Object.assign({format:'json'},params)).toString();const url=API+path+'?'+q;
+  try{const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);return await r.json()}catch(e){return jsonp(url)}}
+function norm(e){if(!e)return null;const b=e.broadcast||{};let parts=[];
+  if(b.broadcastfiles&&b.broadcastfiles.length)parts=b.broadcastfiles.filter(f=>f&&f.url).map(f=>({url:f.url,dur:f.duration||0}));
+  if(!parts.length){const p=e.listenpodfile||e.downloadpodfile;if(p&&p.url)parts=[{url:p.url,dur:p.duration||0}]}
+  return{id:e.id,title:e.title||'Avsnitt',desc:e.description||'',prog:(e.program&&e.program.name)||'',date:srDate(e.publishdateutc||b.availablefromutc),until:srDate(b.availabletoutc),parts}}
+
+/* ---------- vyer ---------- */
+function view(v){$$('nav.tb button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));$('#v-lyssna').classList.toggle('hide',v!=='lyssna');$('#v-hitta').classList.toggle('hide',v!=='hitta');scrollTo(0,0)}
+$$('nav.tb button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+
+/* ---------- Lyssna ---------- */
+let filt='alla';
+$$('#filt button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;$$('#filt button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCards()});
+const byId=id=>lib.find(m=>m.id===id);
+function renderQueue(){queue=queue.filter(byId);const el=$('#qlist');
+  if(!queue.length){el.className='qempty';el.textContent='Tryck på en match nedan för att lägga den i kvällens kö.'}
+  else{el.className='qlist';el.innerHTML=queue.map((id,i)=>{const m=byId(id);return `<div class="qi"><b>${i+1}. ${esc(m.title)}</b><span>${mlen(m)}</span><button data-rm="${esc(id)}" aria-label="Ta bort ur kön">✕</button></div>`}).join('')}
+  $('#sleepBtn').disabled=!queue.length}
+function renderCards(){const list=lib.filter(m=>filt==='alla'||m.team===filt).sort((a,b)=>(b.date||0)-(a.date||0));const el=$('#cards');
+  if(!lib.length){el.innerHTML='<div class="empty"><b>Inga matcher än.</b><br>En vuxen går till <b>Hitta matcher</b>, söker på laget och trycker <b>Spara hela</b> (eller <b>Markera match</b> för att välja exakt var matchen börjar och slutar). Sedan dyker den upp här.</div>';return}
+  if(!list.length){el.innerHTML='<div class="empty">Inga sparade matcher för det här laget än.</div>';return}
+  const now=Date.now();
+  el.innerHTML=list.map(m=>{const inq=queue.includes(m.id);const left=m.until?Math.ceil((m.until-now)/864e5):null;
+    const warn=left===null?'':left<=0?'<div class="warn">Borttagen från SR:s arkiv – går inte att spela</div>':left<=7?`<div class="warn">Försvinner från SR om ${left} ${left===1?'dag':'dagar'}</div>`:'';
+    return `<div class="card ${esc(m.team)}${inq?' inq':''}" role="button" tabindex="0" data-id="${esc(m.id)}" aria-pressed="${inq}"><span class="ic">${ICON[m.sport]||''}</span><h3>${esc(m.title)}</h3><div class="meta">${esc(dstr(m.date))} · ${mlen(m)}</div>${warn}<div class="st">${inq?'✓ I kvällens kö':'+ Lägg till ikväll'}</div><button class="ed" data-edit="${esc(m.id)}">Ändra</button></div>`}).join('')}
+function toggleQ(id){const i=queue.indexOf(id);if(i<0)queue.push(id);else queue.splice(i,1);saveAll();renderQueue();renderCards()}
+$('#cards').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]');if(ed){e.stopPropagation();openEdit({lib:byId(ed.dataset.edit)});return}
+  const c=e.target.closest('.card');if(c)toggleQ(c.dataset.id)});
+$('#cards').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('card')){e.preventDefault();toggleQ(e.target.dataset.id)}});
+$('#qlist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)toggleQ(b.dataset.rm)});
+
+/* ---------- Hitta ---------- */
+let results=[];
+function setStatus(t,err){const s=$('#status');s.textContent=t;s.classList.toggle('err',!!err)}
+function renderRes(){const now=Date.now();$('#res').innerHTML=results.map((r,i)=>{const gone=r.until&&r.until<now;const left=r.until?Math.ceil((r.until-now)/864e5):null;
+  return `<div class="ri"><h3>${esc(r.title)}</h3><p>${esc(r.prog)}${r.prog?' · ':''}${esc(dstr(r.date))}${r.parts.length?' · '+mins(r.parts.reduce((a,p)=>a+p.dur,0)):''}</p><p class="${gone?'gone':''}">${!r.parts.length?'Inget ljud hittades':gone?'Inte längre tillgänglig':left!==null?'Kan lyssnas på i '+left+' dagar till':''}</p><div class="acts"><button data-q="${i}" ${(!r.parts.length||gone)?'disabled':''}>Spara hela</button><button data-r="${i}" ${(!r.parts.length||gone)?'disabled':''}>Markera match</button></div></div>`}).join('')}
+function quickSave(r){if(lib.some(m=>m.epId===r.id&&m.start===0)){toast('Den finns redan i Mina matcher');return}
+  const g=guess(r.title+' '+r.desc);const p=r.parts[0];
+  lib.push({id:uid(),added:Date.now(),title:r.title.slice(0,60),team:g.team,sport:g.sport,url:p.url,start:0,end:p.dur||null,epId:r.id,epTitle:r.title,date:r.date,until:r.until});
+  saveAll();renderQueue();renderCards();toast(r.parts.length>1?'Sparad (del 1 av '+r.parts.length+')':'Sparad i Mina matcher')}
+async function runSearch(fn,label){setStatus('Hämtar '+label+'…');$('#res').innerHTML='';
+  try{const d=await fn();results=(d.episodes||[]).map(norm).filter(Boolean);
+    setStatus(results.length?results.length+' sändningar för '+label+'. Nyast först.':'Hittade inget för '+label+'. Prova ett annat ord, t.ex. lagets motståndare.');
+    results.sort((a,b)=>(b.date||0)-(a.date||0));renderRes()}
+  catch(e){setStatus('Kunde inte nå SR:s arkiv just nu. Kontrollera internet och försök igen, eller klistra in en länk nedan.',true)}}
+const doQ=q=>{q=q.trim();if(q)runSearch(()=>sr('episodes/search/',{query:q,size:50}),'"'+q+'"')};
+$('#sForm').addEventListener('submit',e=>{e.preventDefault();doQ($('#sQ').value)});
+$('#pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.q){$('#sQ').value=b.dataset.q;doQ(b.dataset.q)}
+  else runSearch(()=>sr('episodes/index',{programid:b.dataset.p,size:40,pagination:'true'}),b.textContent.replace('Senaste ',''))});
+$('#res').addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){quickSave(results[+q.dataset.q]);return}
+  const b=e.target.closest('[data-r]');if(b)openEdit({ep:results[+b.dataset.r]})});
+$('#lForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('#lQ').value.trim();
+  const m=/avsnitt[\/=](\d+)/i.exec(v)||/[?&]id=(\d+)/i.exec(v)||/^(\d{5,})$/.exec(v);
+  if(!m){setStatus('Länken känns inte igen. Den ska innehålla "/avsnitt/" följt av ett nummer.',true);view('hitta');return}
+  setStatus('Hämtar avsnittet…');
+  try{const d=await sr('episodes/get',{id:m[1]});const ep=norm(d.episode);if(!ep||!ep.parts.length)throw 0;setStatus('');openEdit({ep})}
+  catch(err){setStatus('Hittade inget ljud för den länken.',true)}});
+
+/* ---------- Förbered / markera ---------- */
+const pa=$('#pa');let E=null;
+function guess(t){t=t.toLowerCase();const team=/björklöven|löven/.test(t)?'bjorkloven':/tre kronor|damkronorna|landslag|sverige|blågult|vm-kval|em-kval|nations league/.test(t)?'landslaget':'annat';
+  const sport=/fotboll|blågult|allsvenskan|vm-kval|em-kval|nations league|damlandslaget i fotboll/.test(t)&&!/hockey|kronor|löven/.test(t)?'fotboll':'hockey';return{team,sport}}
+function seg(id,val){$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===val))}
+function openEdit({ep,lib:m}){
+  if(m){E={libId:m.id,ep:{id:m.epId,title:m.epTitle,date:m.date,until:m.until,parts:[{url:m.url,dur:0}]},part:0,start:m.start,end:m.end,team:m.team,sport:m.sport,title:m.title}}
+  else{const g=guess(ep.title+' '+ep.desc);E={ep,part:0,start:0,end:null,team:g.team,sport:g.sport,title:ep.title}}
+  $('#edT').textContent=m?'Ändra match':'Förbered match';$('#edSrc').textContent=(E.ep.title||'')+(E.ep.date?' · '+dstr(E.ep.date):'');
+  $('#edName').value=E.title;seg('edTeam',E.team);seg('edSport',E.sport);
+  $('#edDel').classList.toggle('hide',!m);$('#edDelC').classList.add('hide');
+  const ps=E.ep.parts;$('#edParts').innerHTML=ps.length>1?ps.map((p,i)=>`<button data-p="${i}" aria-pressed="${i===0}">Del ${i+1}</button>`).join(''):'';
+  loadPart(0,!!m);$('#ed').classList.remove('hide');document.body.style.overflow='hidden'}
+function loadPart(i,keep){E.part=i;if(!keep){E.start=0;E.end=null}pa.src=E.ep.parts[i].url;pa.load();$('#edTot').textContent='laddar ljud…';$('#edPlay').textContent='▶ Lyssna';
+  $$('#edParts button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===i));upMarks()}
+$('#edParts').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)loadPart(+b.dataset.p)});
+const dur=()=>isFinite(pa.duration)&&pa.duration>0?pa.duration:(E&&E.ep.parts[E.part].dur)||0;
+pa.addEventListener('loadedmetadata',()=>{if(!E)return;if(E.start)pa.currentTime=E.start;$('#edTot').textContent='av '+fmt(dur());$('#edBar').max=Math.floor(dur());upMarks();upTime()});
+pa.addEventListener('timeupdate',upTime);
+pa.addEventListener('error',()=>{if(E&&pa.getAttribute('src'))$('#edTot').textContent='Ljudet gick inte att ladda. Det kan ha tagits bort från SR.'});
+let dragging=false;
+function upTime(){$('#edTime').textContent=fmt(pa.currentTime);if(!dragging)$('#edBar').value=Math.floor(pa.currentTime)}
+$('#edBar').addEventListener('input',e=>{dragging=true;$('#edTime').textContent=fmt(+e.target.value)});
+$('#edBar').addEventListener('change',e=>{pa.currentTime=+e.target.value;dragging=false});
+$$('.skips button').forEach(b=>b.onclick=()=>{const d=dur();pa.currentTime=Math.min(Math.max(0,pa.currentTime+ +b.dataset.s),d?d-1:1e9);upTime()});
+$('#edPlay').onclick=()=>{if(pa.paused){pa.play().then(()=>$('#edPlay').textContent='❚❚ Pausa').catch(()=>toast('Ljudet kunde inte spelas'))}else{pa.pause();$('#edPlay').textContent='▶ Lyssna'}};
+function upMarks(){if(!E)return;$('#mkSv').textContent=E.start?fmt(E.start):'början';$('#mkEv').textContent=E.end?fmt(E.end):'slutet';
+  const d=dur(),mk=$('#edMk');if(!d){mk.classList.add('hide');return}mk.classList.remove('hide');mk.style.left=(E.start/d*100)+'%';mk.style.right=(100-(E.end||d)/d*100)+'%'}
+$('#mkS').onclick=()=>{E.start=Math.floor(pa.currentTime);if(E.end&&E.end<=E.start)E.end=null;upMarks();toast('Start: '+fmt(E.start))};
+$('#mkE').onclick=()=>{const t=Math.floor(pa.currentTime);if(t<=E.start){toast('Slutet måste komma efter starten');return}E.end=t;upMarks();toast('Slut: '+fmt(E.end))};
+$('#edTeam').onclick=e=>{const b=e.target.closest('button');if(b){E.team=b.dataset.v;seg('edTeam',E.team)}};
+$('#edSport').onclick=e=>{const b=e.target.closest('button');if(b){E.sport=b.dataset.v;seg('edSport',E.sport)}};
+function closeEdit(){pa.pause();pa.removeAttribute('src');pa.load();E=null;$('#ed').classList.add('hide');document.body.style.overflow=''}
+$('#edX').onclick=closeEdit;
+$('#edSave').onclick=()=>{const d=dur();const end=E.end||(d?Math.floor(d):null);if(!end){toast('Vänta tills ljudet har laddat');return}
+  const rec={title:($('#edName').value.trim()||E.ep.title||'Match').slice(0,60),team:E.team,sport:E.sport,url:E.ep.parts[E.part].url,start:E.start,end,epId:E.ep.id,epTitle:E.ep.title,date:E.ep.date,until:E.ep.until};
+  if(E.libId){Object.assign(byId(E.libId),rec)}else{rec.id=uid();rec.added=Date.now();lib.push(rec)}
+  saveAll();renderQueue();renderCards();closeEdit();view('lyssna');toast('Sparad i Mina matcher')};
+$('#edDel').onclick=()=>$('#edDelC').classList.remove('hide');
+$('#edDelN').onclick=()=>$('#edDelC').classList.add('hide');
+$('#edDelY').onclick=()=>{lib=lib.filter(m=>m.id!==E.libId);queue=queue.filter(id=>id!==E.libId);saveAll();renderQueue();renderCards();closeEdit();toast('Borttagen')};
+
+/* ---------- Sovläge / uppspelning ---------- */
+const sa=$('#sa');const P={list:[],i:0,timerEnd:0,on:false};
+const baseVol=()=>cfg.vol/100;
+function openSleep(){if(!queue.length)return;P.list=queue.map(byId).filter(Boolean);P.i=0;P.on=true;setTimer(cfg.timer);
+  $('#sl').classList.remove('hide');document.body.style.overflow='hidden';$('#slErr').textContent='';loadItem(true)}
+function loadItem(first){const it=P.list[P.i];if(!it){finish();return}
+  sa.volume=baseVol();sa.src=it.url+'#t='+it.start;sa.load();
+  const go=()=>{sa.play().catch(()=>{$('#slP').textContent='▶';$('#slErr').textContent='Tryck på ▶ för att starta.'})};
+  sa.addEventListener('loadedmetadata',()=>{if(Math.abs(sa.currentTime-it.start)>2)sa.currentTime=it.start},{once:true});
+  go();$('#slP').textContent='❚❚';$('#slP').setAttribute('aria-label','Pausa');
+  $('#slT').textContent=it.title;$('#slN').textContent=P.list.length>1?'Match '+(P.i+1)+' av '+P.list.length:'';
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:'Sveriges Radio',album:'Nattsport'});
+    navigator.mediaSession.setActionHandler('nexttrack',null);navigator.mediaSession.setActionHandler('previoustrack',null)}catch(e){}}}
+function next(){P.i++;if(P.i>=P.list.length)finish();else loadItem()}
+function finish(){P.on=false;sa.pause();sa.removeAttribute('src');sa.load();P.timerEnd=0;
+  $('#slT').textContent='God natt';$('#slN').textContent='Kvällens matcher är slut.';$('#slL').textContent='';$('#slP').textContent='▶';$('#slP').disabled=true;
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch(e){}}}
+function tick(){if(!P.on)return;const it=P.list[P.i];if(!it)return;const t=sa.currentTime,left=it.end?it.end-t:(isFinite(sa.duration)?sa.duration-t:1e9);
+  if(it.end&&left<=0.3){next();return}
+  let v=baseVol();const last=P.i===P.list.length-1;
+  if(cfg.fade&&last&&left<30)v*=Math.max(0,left/30);
+  if(P.timerEnd){const tl=(P.timerEnd-Date.now())/1000;if(tl<=0){finish();return}if(tl<60)v*=Math.max(0,tl/60);$('#slL').textContent='Sovtimer: '+Math.ceil(tl/60)+' min kvar'}
+  else $('#slL').textContent=fmt(left)+' kvar av matchen';
+  if(Math.abs(sa.volume-v)>.01)sa.volume=Math.min(1,Math.max(0,v))}
+sa.addEventListener('timeupdate',tick);setInterval(tick,1000);
+sa.addEventListener('ended',()=>{if(P.on)next()});
+sa.addEventListener('error',()=>{if(!P.on||!sa.getAttribute('src'))return;$('#slErr').textContent='Matchen gick inte att spela (borttagen från SR?). Hoppar till nästa.';setTimeout(()=>{if(P.on)next()},3000)});
+$('#slP').onclick=()=>{if(!P.on)return;if(sa.paused){sa.play().then(()=>{$('#slErr').textContent=''}).catch(()=>{});$('#slP').textContent='❚❚';$('#slP').setAttribute('aria-label','Pausa')}else{sa.pause();$('#slP').textContent='▶';$('#slP').setAttribute('aria-label','Spela')}};
+function setTimer(m){cfg.timer=m;saveAll();P.timerEnd=m?Date.now()+m*60000:0;$$('#slTim button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===m));tick()}
+$('#slTim').onclick=e=>{const b=e.target.closest('button');if(b)setTimer(+b.dataset.m)};
+$('#slX').onclick=()=>{finish();$('#slP').disabled=false;$('#sl').classList.add('hide');document.body.style.overflow=''};
+$('#sleepBtn').onclick=()=>{$('#slP').disabled=false;openSleep()};
+
+/* ---------- inställningar & flytt ---------- */
+const vol=$('#vol');vol.value=cfg.vol;$('#volV').textContent=cfg.vol+' %';
+vol.oninput=()=>{cfg.vol=+vol.value;$('#volV').textContent=cfg.vol+' %';saveAll()};
+$('#fade').value=String(cfg.fade);$('#fade').onchange=e=>{cfg.fade=+e.target.value;saveAll()};
+$('#expBtn').onclick=async()=>{const code='NS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(lib))));
+  try{await navigator.clipboard.writeText(code);toast('Koden är kopierad ('+lib.length+' matcher)')}catch(e){$('#impT').value=code;$('#impT').select();toast('Markera och kopiera koden i rutan')}};
+$('#impBtn').onclick=()=>{const s=$('#impS');try{const raw=$('#impT').value.trim().replace(/^NS1:/,'');const arr=JSON.parse(decodeURIComponent(escape(atob(raw))));
+  if(!Array.isArray(arr))throw 0;let n=0;arr.forEach(m=>{if(m&&m.url&&typeof m.start==='number'&&typeof m.end==='number'&&!lib.some(x=>x.url===m.url&&x.start===m.start)){lib.push({id:uid(),title:String(m.title||'Match').slice(0,60),team:['bjorkloven','landslaget','annat'].includes(m.team)?m.team:'annat',sport:m.sport==='fotboll'?'fotboll':'hockey',url:String(m.url),start:m.start,end:m.end,epId:m.epId,epTitle:String(m.epTitle||''),date:+m.date||null,until:+m.until||null,added:Date.now()});n++}});
+  saveAll();renderCards();s.className='status';s.textContent=n+' nya matcher inlästa.';$('#impT').value=''}catch(e){s.className='status err';s.textContent='Koden gick inte att läsa. Kontrollera att hela koden kom med.'}};
+
+renderQueue();renderCards();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(()=>{const c=navigator.serviceWorker.controller;if(c&&c.scriptURL!==new URL('sw.js',location.href).href)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true})}).catch(()=>{})}</script>
+</body>
+</html>
