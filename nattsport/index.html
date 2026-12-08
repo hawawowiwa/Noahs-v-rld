@@ -245,8 +245,8 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid #33406a;
 
 <!-- ============ SOVLÄGE ============ -->
 <style>
-#sl{background:#000;color:#8d93a8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
-#sl .moon{width:120px;height:120px;margin-bottom:22px;animation:breathe 8s ease-in-out infinite}
+#sl{background:#000;color:#8d93a8;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:24px}
+#sl .moon{width:96px;height:96px;margin-bottom:16px;animation:breathe 8s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.55;transform:scale(.96)}}
 #sl h2{font-size:26px;color:#b9bfd3;max-width:22ch}
 #sl .nr{margin:6px 0 2px;font-size:16px}
@@ -256,6 +256,17 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid #33406a;
 .timer button{background:#0d0f19;color:#8d93a8;min-height:44px;border-radius:999px;font-size:15px;border:1px solid #1d2136}
 .timer button[aria-pressed=true]{border-color:#4a6a7a;color:#c6ecf7}
 #slX{margin-top:26px;background:transparent;color:#5d6278;border:1px solid #1d2136}
+.slseek{width:100%;max-width:440px;margin-top:16px}
+#slBar{width:100%;height:44px;padding:0;background:transparent;border:0;-webkit-appearance:none;appearance:none}
+#slBar::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#1d2136}
+#slBar::-moz-range-track{height:6px;border-radius:3px;background:#1d2136}
+#slBar::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#4a6a7a}
+#slBar::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#4a6a7a}
+.slpos{display:flex;justify-content:space-between;font-size:14px;color:#5d6278;font-variant-numeric:tabular-nums;margin-top:-4px}
+.slsk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.slsk button{background:#0d0f19;color:#8d93a8;border:1px solid #1d2136;font-size:15px;padding:0 6px}
+.slnav{display:flex;gap:8px;margin-top:8px}.slnav button{flex:1;background:#0d0f19;color:#8d93a8;border:1px solid #1d2136;font-size:15px}
+#slP{margin:18px 0 14px!important}
 #slErr{color:#c77;font-size:15px;max-width:30ch;min-height:1.4em;margin-top:10px}
 </style>
 <div id="sl" class="ov hide" role="dialog" aria-modal="true" aria-label="Sovläge">
@@ -263,6 +274,12 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid #33406a;
   <h2 id="slT">Nattsport</h2>
   <div id="slN" class="nr"></div>
   <div id="slL" class="left"></div>
+  <div class="slseek">
+    <input id="slBar" type="range" min="0" max="100" step="1" value="0" aria-label="Spola i matchen">
+    <div class="slpos"><span id="slCur">0:00:00</span><span id="slTot"></span></div>
+    <div class="slsk"><button data-k="-300">−5 min</button><button data-k="-30">−30 s</button><button data-k="30">+30 s</button><button data-k="300">+5 min</button></div>
+    <div class="slnav"><button id="slPrev">⏮ Början</button><button id="slNext">Nästa match ⏭</button></div>
+  </div>
   <div id="slErr"></div>
   <button id="slP" aria-label="Pausa">❚❚</button>
   <div class="mut small" style="margin-bottom:8px;color:#5d6278">Sovtimer</div>
@@ -547,7 +564,19 @@ function loadItem(first){const it=P.list[P.i];if(!it){finish();return}
   go();$('#slP').textContent='❚❚';$('#slP').setAttribute('aria-label','Pausa');
   $('#slT').textContent=it.title;$('#slN').textContent=P.list.length>1?'Match '+(P.i+1)+' av '+P.list.length:'';
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:'Sveriges Radio',album:'Nattsport'});
-    navigator.mediaSession.setActionHandler('nexttrack',null);navigator.mediaSession.setActionHandler('previoustrack',null)}catch(e){}}}
+    const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
+    h('nexttrack',()=>{if(P.on)next()});h('previoustrack',()=>seekTo(0));h('seekbackward',d=>seekBy(-((d&&d.seekOffset)||30)));h('seekforward',d=>seekBy((d&&d.seekOffset)||30));h('seekto',d=>seekTo(d.seekTime));
+    h('play',()=>{if(P.on&&sa.paused)$('#slP').click()});h('pause',()=>{if(P.on&&!sa.paused)$('#slP').click()})}catch(e){}}}
+/* spola */
+const segEnd=it=>it.end||(isFinite(sa.duration)?sa.duration:0);
+function seekTo(x){const it=P.list[P.i];if(!P.on||!it)return;const e=segEnd(it);let t=it.start+Math.max(0,x);if(e)t=Math.min(t,e-2);sa.currentTime=t;tick()}
+function seekBy(d){const it=P.list[P.i];if(it)seekTo(sa.currentTime-it.start+d)}
+let slDrag=false;
+$('#slBar').addEventListener('input',e=>{slDrag=true;$('#slCur').textContent=fmt(+e.target.value)});
+$('#slBar').addEventListener('change',e=>{slDrag=false;seekTo(+e.target.value)});
+$$('.slsk button').forEach(b=>b.onclick=()=>seekBy(+b.dataset.k));
+$('#slPrev').onclick=()=>seekTo(0);
+$('#slNext').onclick=()=>{if(P.on)next()};
 function next(){P.i++;if(P.i>=P.list.length)finish();else loadItem()}
 function finish(){P.on=false;sa.pause();sa.removeAttribute('src');sa.load();P.timerEnd=0;
   $('#slT').textContent='God natt';$('#slN').textContent='Kvällens matcher är slut.';$('#slL').textContent='';$('#slP').textContent='▶';$('#slP').disabled=true;
@@ -558,6 +587,11 @@ function tick(){if(!P.on)return;const it=P.list[P.i];if(!it)return;const t=sa.cu
   if(cfg.fade&&last&&left<30)v*=Math.max(0,left/30);
   if(P.timerEnd){const tl=(P.timerEnd-Date.now())/1000;if(tl<=0){finish();return}if(tl<60)v*=Math.max(0,tl/60);$('#slL').textContent='Sovtimer: '+Math.ceil(tl/60)+' min kvar'}
   else $('#slL').textContent=fmt(left)+' kvar av matchen';
+  const tot=segEnd(it)?segEnd(it)-it.start:0,cur=Math.max(0,t-it.start);
+  if(tot){$('#slBar').max=Math.floor(tot);$('#slTot').textContent=fmt(tot)}
+  if(!slDrag){$('#slBar').value=Math.floor(cur);$('#slCur').textContent=fmt(cur)}
+  $('#slNext').disabled=P.i>=P.list.length-1;
+  if('mediaSession' in navigator&&tot&&navigator.mediaSession.setPositionState){try{navigator.mediaSession.setPositionState({duration:tot,position:Math.min(cur,tot),playbackRate:1})}catch(e){}}
   if(Math.abs(sa.volume-v)>.01)sa.volume=Math.min(1,Math.max(0,v))}
 sa.addEventListener('timeupdate',tick);setInterval(tick,1000);
 sa.addEventListener('ended',()=>{if(P.on)next()});
